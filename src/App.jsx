@@ -47,13 +47,23 @@ export default function App(){
    <article className="card"><h3>🧭 My Guide</h3><p><b>Arun Kumar</b> · Your guide today</p><p>📍 Marina Beach · 0.4 km away</p>
     <div className="buttons"><button className="blue" onClick={()=>setAlertMsg('Guide-ku call pogudhu...')}>📞 Call guide</button><button className="white" onClick={()=>setAlertMsg('Guide-ku message anuppiyachu')}>💬 Message</button></div>
    </article>
-   <article className="card"><h3>🧪 Demo simulations</h3><p>Test safety alerts:</p>
+   <article className="card"><h3>⚡ Demo simulations — viva-la kaatta</h3><p>Oru button press panna safety score drop aagum, admin feed-la alert varum.</p>
     <div className="buttons">
-     <button className="red" onClick={()=>setAlertMsg('DANGER ZONE! Neenga restricted area-ku poringa.')}>Danger Zone</button>
-     <button className="white" onClick={()=>setAlertMsg('ROUTE DEVIATION! Plan panna route-la illa.')}>Route Deviation</button>
-     <button className="white" onClick={()=>setAlertMsg('LOW BATTERY! Battery 15% dhaan irukku.')}>Low Battery</button>
+     <button className="white" onClick={()=>setAlertMsg('🚧 ENTER DANGER ZONE! Score 92 → 45. Admin alert sent.')}>🚧 Enter Danger Zone</button>
+     <button className="white" onClick={()=>setAlertMsg('🧭 ROUTE DEVIATION! Score 92 → 68. Admin alert sent.')}>🧭 Route Deviation</button>
+     <button className="white" onClick={()=>setAlertMsg('🔋 LOW BATTERY! Battery 15%. Last location save aayiduchu.')}>🔋 Low Battery</button>
+     <button className="white" onClick={()=>setAlertMsg('⏰ MISSED CHECK-IN! Kapaleeshwarar check-in varala.')}>⏰ Missed Check-in</button>
+     <button className="white" onClick={()=>setAlertMsg('🔴 UNUSUAL STOP (AI)! 20 mins orey edathula nikkinga.')}>🔴 Unusual Stop (AI)</button>
+     <button className="red" onClick={()=>setSos(true)}>🆘 SOS Triggered</button>
     </div>
    </article>
+  </section>
+
+  <section className="card"><h3>✨ New Features Added</h3>
+   <div className="grid">
+    <article className="card"><h3>1 · 📡 Real-Time GPS Tracking</h3><p>Start Live Tracking press panna phone GPS-la irundhu live lat/long, accuracy, speed varum. GPS illana Marina Beach simulation mode.</p></article>
+    <article className="card"><h3>2 · 🔋 Last Known Location on Phone Switch Off</h3><p>Phone off aana GPS varadhu — adhanala last known location auto-save aagi admin-ku theriyum, phone on aana sync aagum.</p></article>
+   </div>
   </section>
   {tab!=='Home'&&<section className="card"><h3>{tab}</h3>
    {tab==='Map'&&<p>Priya Sharma · Marina Beach · {lat.toFixed(6)}, {lng.toFixed(6)}</p>}
