@@ -6,7 +6,7 @@ const SB_KEY='sb_publishable_sIzZuPg7ZFDuULBpIOYzyw_IdSh9e6K'
 const sb=(path,opts={})=>fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opts.headers||{})}})
 const sbInsert=(table,row)=>sb(table,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)})
 export default function App(){
- const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState('Priya Sharma')
+ const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState('Priya Sharma'),[password,setPassword]=useState('')
  useEffect(()=>{const t=setInterval(()=>setSec(s=>s+1),1000);return()=>clearInterval(t)},[])
  const loadAll=()=>{sb('guides?select=*').then(r=>r.json()).then(d=>{if(Array.isArray(d)){setDbGuides(d);setBackend('● Backend Connected (Supabase)')}else setBackend('Backend error')}).catch(()=>setBackend('Backend offline'))
   sb('tourists?select=*&order=id.desc').then(r=>r.json()).then(d=>{if(Array.isArray(d))setTourists(d)}).catch(()=>{})}
@@ -16,12 +16,14 @@ export default function App(){
  const time=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
  const reset=()=>{setLat(13.06293);setLng(80.28711);setDist(1.24);setSec(38);setRun(false);setSos(false)}
  const sendSOS=()=>{setSos(true);sbInsert('alerts',{tourist_name:user,alert_type:'SOS',message:'SOS at '+lat.toFixed(6)+','+lng.toFixed(6)}).catch(()=>{})}
- const register=async()=>{if(!name.trim()){setAlertMsg('Name type pannunga');return}
+ const register=async()=>{if(!name.trim()){setAlertMsg('Name type pannunga');return} if(password.length<4){setAlertMsg('Password kammi-ya 4 letters type pannunga');return}
   const id='TT-2026-'+Math.floor(100+Math.random()*900)
-  const r=await sbInsert('tourists',{name:name,tourist_id:id,place:place}).catch(()=>null)
-  if(r&&r.ok){setUser(name);setAlertMsg('✅ Register aayiduchu! Welcome '+name+' · ID '+id);setName('');loadAll()}else setAlertMsg('Register fail. Supabase permission check pannunga.')}
+  const r=await sbInsert('tourists',{name:name,tourist_id:id,place:place,password:password}).catch(()=>null)
+  if(r&&r.ok){setUser(name);setAlertMsg('✅ Register aayiduchu! Welcome '+name+' · ID '+id);setName('');setPassword('');loadAll()}else setAlertMsg('Register fail. Supabase permission check pannunga.')}
  const login=()=>{const t=tourists.find(x=>x.name.toLowerCase()===name.trim().toLowerCase())
-  if(t){setUser(t.name);setAlertMsg('✅ Login aayiduchu! Welcome '+t.name)}else setAlertMsg('Indha name illa. First Register pannunga.')}
+  if(!t)setAlertMsg('Indha name illa. First Register pannunga.')
+  else if(t.password&&t.password!==password)setAlertMsg('❌ Password wrong. Marubadiyum type pannunga.')
+  else{setUser(t.name);setAlertMsg('✅ Login aayiduchu! Welcome '+t.name);setPassword('')}}
  return <main>
   <header><div className="logo"><Shield/></div><div className="title"><h1>INTELLIGENT TOURIST TRACKER</h1><p>Dashboard</p></div><span className="live">● LIVE {time}</span><span className="live">{backend}</span><span className="bell"><Bell size={18}/> 4 alerts</span></header>
   {sos&&<div className="sos">🚨 SOS ALERT SENT — Location shared with emergency contacts <button onClick={()=>setSos(false)}>Close</button></div>}
@@ -29,6 +31,7 @@ export default function App(){
   <section className="card"><h3>👤 Tourist Login / Register</h3>
    <div className="buttons">
     <input value={name} onChange={e=>setName(e.target.value)} placeholder="Unga name type pannunga" style={{padding:'13px 16px',borderRadius:999,border:'1px solid #d7e1ec',fontSize:16}}/>
+    <input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" style={{padding:'13px 16px',borderRadius:999,border:'1px solid #d7e1ec',fontSize:16}}/>
     <input value={place} onChange={e=>setPlace(e.target.value)} placeholder="Place" style={{padding:'13px 16px',borderRadius:999,border:'1px solid #d7e1ec',fontSize:16}}/>
     <button className="blue" onClick={register}>Register</button>
     <button className="white" onClick={login}>Login</button>
