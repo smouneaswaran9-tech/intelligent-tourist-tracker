@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react'
 import {Shield,Bell,MapPin,BatteryMedium,Wifi,Play,Siren,RotateCcw,Navigation,User,Radio,LayoutGrid,Map,Bot,Calendar,ShieldAlert,Mic,Users} from 'lucide-react'
 export default function App(){
- const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState('')
+ const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState('')
  useEffect(()=>{const t=setInterval(()=>setSec(s=>s+1),1000);return()=>clearInterval(t)},[])
  useEffect(()=>{if(!run)return;const t=setInterval(()=>{setLat(v=>v+0.00008);setLng(v=>v+0.00005);setDist(v=>+(v+0.03).toFixed(2))},1000);return()=>clearInterval(t)},[run])
  const time=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
@@ -64,6 +64,55 @@ export default function App(){
     <article className="card"><h3>1 · 📡 Real-Time GPS Tracking</h3><p>Start Live Tracking press panna phone GPS-la irundhu live lat/long, accuracy, speed varum. GPS illana Marina Beach simulation mode.</p></article>
     <article className="card"><h3>2 · 🔋 Last Known Location on Phone Switch Off</h3><p>Phone off aana GPS varadhu — adhanala last known location auto-save aagi admin-ku theriyum, phone on aana sync aagum.</p></article>
    </div>
+  </section>
+  {tab!=='Home'&&<section className="card"><h3>{tab}</h3>
+   {tab==='Map'&&<p>Priya Sharma · Marina Beach · {lat.toFixed(6)}, {lng.toFixed(6)}</p>}
+   {tab==='Voice'&&<p>Mela Voice Translator use pannunga 🎙</p>}
+   {tab==='Guides'&&<p>Mela Tour Guides-la guide book pannunga 👥</p>}
+   {tab==='AI'&&<p>🤖 AI Risk Score 92 · Safe zone · Next: Kapaleeshwarar 11:30 AM</p>}
+   {tab==='Trip'&&<p>✓ Marina Beach 9 AM · ◉ Kapaleeshwarar 11:30 AM · ○ San Thome 2 PM · ○ Museum 4 PM</p>}
+   {tab==='Admin'&&<p>🛡 Open alerts 4 · Geofences 4 zones · Tourist Safe · Last ping {time}</p>}
+  </section>}
+
+  {alertMsg&&<div className="sos">⚠️ {alertMsg} <button onClick={()=>setAlertMsg('')}>Close</button></div>}
+  <section className="grid">
+   <article className="card"><h3>🎙 Voice Translator</h3><p>English → Tamil</p>
+    <div className="buttons"><button className="blue" onClick={()=>setMsg('Vanakkam! Neenga eppadi irukkinga?')}>▶ Speak</button><button className="white" onClick={()=>setMsg('')}>Clear</button></div>
+    {msg&&<p><b>{msg}</b></p>}
+    <div className="chips"><span onClick={()=>setMsg('Enakku udhavi venum')}>I need help</span><span onClick={()=>setMsg('Hospital enga irukku?')}>Where is hospital?</span><span onClick={()=>setMsg('Evlo selavu aagum?')}>How much?</span></div>
+   </article>
+   <article className="card"><h3>👥 Tour Guides</h3>
+    <p><b>Arun Kumar</b> · Marina Beach · ★ 4.9 <button className="blue" onClick={()=>setAlertMsg('Arun Kumar booked!')}>Book</button></p>
+    <p><b>Divya R</b> · Kapaleeshwarar · ★ 4.8 <button className="blue" onClick={()=>setAlertMsg('Divya R booked!')}>Book</button></p>
+    <p><b>Karthik S</b> · San Thome · ★ 4.7 <button className="blue" onClick={()=>setAlertMsg('Karthik S booked!')}>Book</button></p>
+   </article>
+  </section>
+  <section className="grid">
+   <article className="card"><h3>🧭 My Guide</h3><p><b>Arun Kumar</b> · Your guide today</p><p>📍 Marina Beach · 0.4 km away</p>
+    <div className="buttons"><button className="blue" onClick={()=>setAlertMsg('Guide-ku call pogudhu...')}>📞 Call guide</button><button className="white" onClick={()=>setAlertMsg('Guide-ku message anuppiyachu')}>💬 Message</button></div>
+   </article>
+   <article className="card"><h3>⚡ Demo simulations — viva-la kaatta</h3><p>Oru button press panna safety score drop aagum, admin feed-la alert varum.</p>
+    <div className="buttons">
+     <button className="white" onClick={()=>setAlertMsg('🚧 ENTER DANGER ZONE! Score 92 → 45.')}>🚧 Enter Danger Zone</button>
+     <button className="white" onClick={()=>setAlertMsg('🧭 ROUTE DEVIATION! Score 92 → 68.')}>🧭 Route Deviation</button>
+     <button className="white" onClick={()=>setAlertMsg('🔋 LOW BATTERY! Battery 15%.')}>🔋 Low Battery</button>
+     <button className="white" onClick={()=>setAlertMsg('⏰ MISSED CHECK-IN! Kapaleeshwarar check-in varala.')}>⏰ Missed Check-in</button>
+     <button className="white" onClick={()=>setAlertMsg('🔴 UNUSUAL STOP (AI)! 20 mins orey edathula nikkinga.')}>🔴 Unusual Stop (AI)</button>
+     <button className="red" onClick={()=>setSos(true)}>🆘 SOS Triggered</button>
+    </div>
+   </article>
+  </section>
+  <section className="card"><h3>✨ New Features Added</h3>
+   <div className="grid">
+    <article className="card"><h3>1 · 📡 Real-Time GPS Tracking</h3><p>Start Live Tracking press panna phone GPS-la irundhu live lat/long, accuracy, speed varum. GPS illana Marina Beach simulation mode.</p></article>
+    <article className="card"><h3>2 · 🔋 Last Known Location on Phone Switch Off</h3><p>Phone off aana GPS varadhu — last known location auto-save aagi admin-ku theriyum, phone on aana sync aagum.</p></article>
+    <article className="card"><h3>9 · Safe Route Suggestion</h3><p>Fastest route vida safest route-a compare panni kaattum.</p><button className="blue" onClick={()=>setAlertMsg('🧭 Safest route: Beach Road vazhiya ponga. 12 mins, safe score 94.')}>Show safe route</button></article>
+    <article className="card"><h3>10 · Anomaly Detection</h3><p>Romba neram ore edathula stop / route deviation kandupidikkum.</p><button className="blue" onClick={()=>setAlertMsg('🔴 Anomaly check: Ippo ellame normal. Stop time 3 mins.')}>Check anomaly</button></article>
+    <article className="card"><h3>11 · AI Chat Assistant</h3><p>Tourist kelvi-ku preset smart answers, Tanglish friendly.</p><button className="blue" onClick={()=>setAlertMsg('🤖 AI: Marina Beach safe. Crowd normal. Kapaleeshwarar 11:30-ku kelambunga.')}>Ask AI</button></article>
+    <article className="card"><h3>12 · Fake Call + 3-sec SOS Hold</h3><p>Accidental press avoid panna hold, escape-ku fake call.</p><div className="buttons"><button className="white" onClick={()=>setAlertMsg('📞 Fake call varudhu... Amma calling')}>Fake call</button><button className="red" onClick={()=>setAlertMsg('🆘 SOS button-a 3 seconds hold pannunga')}>Hold SOS</button></div></article>
+    <article className="card"><h3>13 · Missed Check-in Escalation</h3><p>Check-in miss aana admin-ku auto alert pogum.</p><button className="blue" onClick={()=>setAlertMsg('⏰ Check-in miss aana admin + guide-ku auto alert pogum.')}>Test escalation</button></article>
+   </div>
+   <button className="blue" onClick={()=>{setTab('AI');setAlertMsg('🤖 AI features ready! Mela Ask AI press pannunga.')}}>Try AI features →</button>
   </section>
   {tab!=='Home'&&<section className="card"><h3>{tab}</h3>
    {tab==='Map'&&<p>Priya Sharma · Marina Beach · {lat.toFixed(6)}, {lng.toFixed(6)}</p>}
