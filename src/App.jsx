@@ -6,7 +6,7 @@ const SB_KEY='sb_publishable_sIzZuPg7ZFDuULBpIOYzyw_IdSh9e6K'
 const sb=(path,opts={})=>fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opts.headers||{})}})
 const sbInsert=(table,row)=>sb(table,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)})
 export default function App(){
- const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState('Priya Sharma'),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState('TT-2026-041')
+ const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState('Priya Sharma'),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState('TT-2026-041'),[routeOpen,setRouteOpen]=useState(false)
  useEffect(()=>{const t=setInterval(()=>setSec(s=>s+1),1000);return()=>clearInterval(t)},[])
  const loadAll=()=>{sb('guides?select=*').then(r=>r.json()).then(d=>{if(Array.isArray(d)){setDbGuides(d);setBackend('● Backend Connected (Supabase)')}else setBackend('Backend error')}).catch(()=>setBackend('Backend offline'))
   sb('tourists?select=*&order=id.desc').then(r=>r.json()).then(d=>{if(Array.isArray(d))setTourists(d)}).catch(()=>{})}
@@ -81,7 +81,16 @@ export default function App(){
    {['1 📡 Real-Time GPS','2 🔋 Last Known Location','3 🖥 Live Admin','4 🎙 Voice Translator','5 🧭 Guide Management','6 AI Risk Prediction','7 Crowd Alert','8 Weather Alert','9 Safe Route','10 Anomaly Detection','11 AI Chat','12 Fake Call + SOS','13 Missed Check-in'].map(f=><article key={f} className="card"><h3>{f}</h3><button className="blue" onClick={()=>setAlertMsg('✅ '+f+' working')}>Try</button></article>)}
    </div>
    <button className="blue" onClick={()=>setAiOpen(!aiOpen)}>{aiOpen?'Close AI ✕':'Try AI features →'}</button>
-   {aiOpen&&<div className="card"><h3>🤖 AI Features</h3><div className="buttons"><button className="blue" onClick={()=>setAiMsg('🤖 Marina Beach safe.')}>Ask AI</button><button className="white" onClick={()=>setAiMsg('🧭 Beach Road safe.')}>Safe route</button></div>{aiMsg&&<p><b>{aiMsg}</b></p>}</div>}
+   {aiOpen&&<div className="card"><h3>🤖 AI Features</h3><div className="buttons"><button className="blue" onClick={()=>{setRouteOpen(false);setAiMsg('🤖 Marina Beach safe.')}}>Ask AI</button><button className="white" onClick={()=>{setAiMsg('🧭 Safest route ready');setRouteOpen(true)}}>Safe route</button></div>{aiMsg&&<p><b>{aiMsg}</b></p>}
+   {routeOpen&&<div><h3>🧭 Safe Route: Marina Beach → Kapaleeshwarar Temple</h3>
+   <p>🟢 <b>Start:</b> Marina Beach (neenga inga irukkinga)</p>
+   <p>⬇️ <b>Step 1:</b> Kamarajar Salai (Beach Road) vazhiya south ponga · 1.2 km</p>
+   <p>➡️ <b>Step 2:</b> San Thome High Road-la right turn · 800 m</p>
+   <p>⬇️ <b>Step 3:</b> Mada Street vazhiya straight · 500 m</p>
+   <p>🏁 <b>Reach:</b> Kapaleeshwarar Temple · Total 2.5 km · 12 mins · Safe score 94</p>
+   <iframe title="Safe route map" style={{width:'100%',height:320,border:0,borderRadius:16}} src="https://maps.google.com/maps?saddr=Marina+Beach+Chennai&daddr=Kapaleeshwarar+Temple+Chennai&output=embed"/>
+   <p><a className="mapbtn" target="_blank" href="https://www.google.com/maps/dir/Marina+Beach+Chennai/Kapaleeshwarar+Temple+Chennai">🗺 Route-a map-la open pannunga</a></p>
+   </div>}</div>}
   </section>
   {tab!=='Home'&&<section className="card"><h3>{tab}</h3><p>{user} · {myId} · Marina Beach · {lat.toFixed(6)}, {lng.toFixed(6)}</p></section>}
   <nav><span className={tab==='Home'?'active':''} onClick={()=>setTab('Home')}><LayoutGrid/>Home</span><span className={tab==='Map'?'active':''} onClick={()=>setTab('Map')}><Map/>Map</span><span onClick={sendSOS}><Siren/>SOS</span><span className={tab==='Voice'?'active':''} onClick={()=>setTab('Voice')}><Mic/>Voice</span><span className={tab==='Guides'?'active':''} onClick={()=>setTab('Guides')}><Users/>Guides</span><span className={tab==='AI'?'active':''} onClick={()=>setTab('AI')}><Bot/>AI</span><span className={tab==='Trip'?'active':''} onClick={()=>setTab('Trip')}><Calendar/>Trip</span><span className={'admin '+(tab==='Admin'?'active':'')} onClick={()=>setTab('Admin')}><ShieldAlert/>Admin<b>4</b></span></nav>
