@@ -6,7 +6,7 @@ const SB_KEY='sb_publishable_sIzZuPg7ZFDuULBpIOYzyw_IdSh9e6K'
 const sb=(path,opts={})=>fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opts.headers||{})}})
 const sbInsert=(table,row)=>sb(table,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)})
 export default function App(){
- const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState(''),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState(''),[routeOpen,setRouteOpen]=useState(false),[loggedIn,setLoggedIn]=useState(false),[mode,setMode]=useState('login'),[showPass,setShowPass]=useState(false),[remember,setRemember]=useState(false)
+ const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState(''),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState(''),[routeOpen,setRouteOpen]=useState(false),[loggedIn,setLoggedIn]=useState(false),[mode,setMode]=useState('login'),[showPass,setShowPass]=useState(false),[demoMsg,setDemoMsg]=useState(''),[remember,setRemember]=useState(false)
  useEffect(()=>{const t=setInterval(()=>setSec(s=>s+1),1000);return()=>clearInterval(t)},[])
  const loadAll=()=>{sb('guides?select=*').then(r=>r.json()).then(d=>{if(Array.isArray(d)){setDbGuides(d);setBackend('● Backend Connected (Supabase)')}else setBackend('Backend error')}).catch(()=>setBackend('Backend offline'))
   sb('tourists?select=*&order=id.desc').then(r=>r.json()).then(d=>{if(Array.isArray(d))setTourists(d)}).catch(()=>{})}
@@ -89,11 +89,12 @@ export default function App(){
    <article className="card"><h3>🧭 My Guide</h3><p><b>Arun Kumar</b> · 0.4 km</p>
     <div className="buttons"><button className="blue" onClick={()=>setAlertMsg('Call pogudhu...')}>📞 Call guide</button><button className="white" onClick={()=>setAlertMsg('Message anuppiyachu')}>💬 Message</button></div></article>
    <article className="card"><h3>⚡ Demo simulations</h3><div className="buttons">
-    <button className="white" onClick={()=>setAlertMsg('🚧 DANGER ZONE! Score 45.')}>🚧 Danger Zone</button>
-    <button className="white" onClick={()=>setAlertMsg('🧭 ROUTE DEVIATION!')}>🧭 Route Deviation</button>
-    <button className="white" onClick={()=>setAlertMsg('🔋 LOW BATTERY 15%')}>🔋 Low Battery</button>
-    <button className="white" onClick={()=>setAlertMsg('⏰ MISSED CHECK-IN!')}>⏰ Missed Check-in</button>
-    <button className="red" onClick={sendSOS}>🆘 SOS Triggered</button></div></article>
+    <button className="white" onClick={()=>setDemoMsg('🚧 DANGER ZONE! AI Risk Score 92 → 45. Admin-ku alert poayiduchu!')}>🚧 Danger Zone</button>
+    <button className="white" onClick={()=>setDemoMsg('🧭 ROUTE DEVIATION! Score 92 → 68. Safe route-ku thirumba ponga.')}>🧭 Route Deviation</button>
+    <button className="white" onClick={()=>setDemoMsg('🔋 LOW BATTERY! Battery 15%. Charge pannunga.')}>🔋 Low Battery</button>
+    <button className="white" onClick={()=>setDemoMsg('⏰ MISSED CHECK-IN! Admin + guide-ku alert poayiduchu!')}>⏰ Missed Check-in</button>
+    <button className="red" onClick={()=>{sendSOS();setDemoMsg('🆘 SOS SENT! Location emergency contacts + admin-ku poayiduchu!')}}>🆘 SOS Triggered</button></div>
+    {demoMsg&&<p style={{background:'#fff1f2',border:'1px solid #fecdd3',borderRadius:14,padding:'14px 16px',fontWeight:700}}>{demoMsg}</p>}</article>
   </section>
   <section className="card"><h3>🖥 Admin — Live Tourists (Database)</h3>
    {tourists.length?tourists.map(t=><p key={t.id}>🟢 <b>{t.name}</b> · {t.tourist_id} · {t.place} · Score {t.risk_score} · Battery {t.battery}%</p>):<p>Load aagudhu...</p>}
