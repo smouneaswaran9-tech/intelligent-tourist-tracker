@@ -6,7 +6,7 @@ const SB_KEY='sb_publishable_sIzZuPg7ZFDuULBpIOYzyw_IdSh9e6K'
 const sb=(path,opts={})=>fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opts.headers||{})}})
 const sbInsert=(table,row)=>sb(table,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)})
 export default function App(){
- const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState(''),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState(''),[routeOpen,setRouteOpen]=useState(false),[loggedIn,setLoggedIn]=useState(false),[mode,setMode]=useState('login')
+ const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[name,setName]=useState(''),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState(''),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState(''),[routeOpen,setRouteOpen]=useState(false),[loggedIn,setLoggedIn]=useState(false),[mode,setMode]=useState('login'),[showPass,setShowPass]=useState(false),[remember,setRemember]=useState(false)
  useEffect(()=>{const t=setInterval(()=>setSec(s=>s+1),1000);return()=>clearInterval(t)},[])
  const loadAll=()=>{sb('guides?select=*').then(r=>r.json()).then(d=>{if(Array.isArray(d)){setDbGuides(d);setBackend('● Backend Connected (Supabase)')}else setBackend('Backend error')}).catch(()=>setBackend('Backend offline'))
   sb('tourists?select=*&order=id.desc').then(r=>r.json()).then(d=>{if(Array.isArray(d))setTourists(d)}).catch(()=>{})}
@@ -16,35 +16,48 @@ export default function App(){
  const time=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
  const reset=()=>{setLat(13.06293);setLng(80.28711);setDist(1.24);setSec(38);setRun(false);setSos(false)}
  const sendSOS=()=>{setSos(true);sbInsert('alerts',{tourist_name:user,alert_type:'SOS',message:'SOS at '+lat.toFixed(6)+','+lng.toFixed(6)}).catch(()=>{})}
- const register=async()=>{if(!name.trim()){setAlertMsg('Name type pannunga');return} if(password.length<4){setAlertMsg('Password kammi-ya 4 letters');return}
+ const register=async()=>{if(!loginId.trim()){setAlertMsg('Name type pannunga');return} if(password.length<4){setAlertMsg('Password kammi-ya 4 letters');return}
   const id='TT-2026-'+Math.floor(100+Math.random()*900)
-  const r=await sbInsert('tourists',{name:name,tourist_id:id,place:place,password:password}).catch(()=>null)
-  if(r&&r.ok){setUser(name);setMyId(id);setLoginId(id);setAlertMsg('✅ Register aayiduchu! Login ID: '+id);setPassword('');setLoggedIn(true);loadAll()}else setAlertMsg('Register fail. Backend check pannunga.')}
- const login=async()=>{if(!loginId.trim()){setAlertMsg('Login ID type pannunga');return}
-  const r=await sb('tourists?select=*&tourist_id=eq.'+encodeURIComponent(loginId.trim().toUpperCase())).catch(()=>null)
+  const r=await sbInsert('tourists',{name:loginId,tourist_id:id,place:place,password:password}).catch(()=>null)
+  if(r&&r.ok){setUser(loginId);setMyId(id);setLoginId(id);setAlertMsg('✅ Register aayiduchu! Login ID: '+id);setPassword('');setLoggedIn(true);loadAll()}else setAlertMsg('Register fail. Backend check pannunga.')}
+ const login=async()=>{if(!loginId.trim()){setAlertMsg('Name type pannunga');return}
+  const r=await sb('tourists?select=*&name=eq.'+encodeURIComponent(loginId.trim())).catch(()=>null)
   const d=r?await r.json().catch(()=>[]):[];const t=Array.isArray(d)?d[0]:null
-  if(!t)setAlertMsg('❌ Login ID backend-la illa. Register pannunga.')
+  if(!t)setAlertMsg('❌ Indha name backend-la illa. Sign Up pannunga.')
   else if(t.password&&t.password!==password)setAlertMsg('❌ Password wrong.')
   else{setUser(t.name);setMyId(t.tourist_id);setAlertMsg('✅ Welcome '+t.name);setPassword('');setLoggedIn(true);loadAll()}}
  const inp={padding:'14px 18px',borderRadius:999,border:'1px solid #d7e1ec',fontSize:16,width:'100%',boxSizing:'border-box'}
- if(!loggedIn)return <main>
-  <header><div className="logo"><Shield/></div><div className="title"><h1>INTELLIGENT TOURIST TRACKER</h1><p>Admin Dashboard</p></div><span className="live">{backend}</span></header>
-  {alertMsg&&<div className="sos">⚠️ {alertMsg} <button onClick={()=>setAlertMsg('')}>Close</button></div>}
-  <section className="card" style={{maxWidth:460,margin:'40px auto'}}>
-   <h2 style={{textAlign:'center'}}>🛡 {mode==='login'?'Tourist Login':'Tourist Register'}</h2>
-   <p style={{textAlign:'center'}}>Login pannadhum dhaan dashboard open aagum</p>
-   {mode==='login'?<div style={{display:'grid',gap:14}}>
-    <input value={loginId} onChange={e=>setLoginId(e.target.value)} placeholder="Login ID (TT-2026-...)" style={inp}/>
-    <input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" style={inp}/>
-    <button className="blue" onClick={login}>🔐 Login</button>
-    <button className="white" onClick={()=>setMode('register')}>Pudhu user? Register pannunga →</button>
-   </div>:<div style={{display:'grid',gap:14}}>
-    <input value={name} onChange={e=>setName(e.target.value)} placeholder="Unga name" style={inp}/>
-    <input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password create pannunga" style={inp}/>
-    <input value={place} onChange={e=>setPlace(e.target.value)} placeholder="Place" style={inp}/>
-    <button className="blue" onClick={register}>✅ Register</button>
-    <button className="white" onClick={()=>setMode('login')}>← Login page-ku ponga</button>
-   </div>}
+ if(!loggedIn)return <main style={{minHeight:'100vh',background:'linear-gradient(180deg,#0ea5e9,#0369a1)',display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'28px 14px'}}>
+  <section style={{background:'#fff',borderRadius:24,width:'100%',maxWidth:520,overflow:'hidden',boxShadow:'0 20px 50px rgba(0,0,0,.25)'}}>
+   <div style={{display:'flex',background:'#eef2f7',margin:14,borderRadius:14,overflow:'hidden'}}>
+    <button onClick={()=>setMode('login')} style={{flex:1,padding:16,border:0,fontSize:18,fontWeight:700,cursor:'pointer',background:mode==='login'?'#0066e6':'transparent',color:mode==='login'?'#fff':'#123'}}>👤 Login</button>
+    <button onClick={()=>setMode('register')} style={{flex:1,padding:16,border:0,fontSize:18,fontWeight:700,cursor:'pointer',background:mode==='register'?'#0066e6':'transparent',color:mode==='register'?'#fff':'#123'}}>👤+ Sign Up</button>
+   </div>
+   <div style={{padding:'10px 34px 34px'}}>
+    <h2 style={{textAlign:'center',fontSize:34,margin:'14px 0 4px',color:'#0b1f3a'}}>{mode==='login'?'Welcome Back!':'Create Account'}</h2>
+    <p style={{textAlign:'center',fontSize:19,margin:'0 0 8px'}}>{mode==='login'?'Login to your account':'Sign up to start tracking'}</p>
+    <div style={{width:90,height:4,background:'#0066e6',borderRadius:9,margin:'0 auto 26px'}}/>
+    {alertMsg&&<div className="sos">⚠️ {alertMsg} <button onClick={()=>setAlertMsg('')}>Close</button></div>}
+    <div style={{display:'grid',gap:16}}>
+     <input value={loginId} onChange={e=>setLoginId(e.target.value)} placeholder="👤  Name" style={inp}/>
+     <div style={{position:'relative'}}>
+      <input type={showPass?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="🔒  Password" style={inp}/>
+      <span onClick={()=>setShowPass(!showPass)} style={{position:'absolute',right:18,top:14,cursor:'pointer',fontSize:20}}>👁</span>
+     </div>
+     {mode==='register'&&<input value={place} onChange={e=>setPlace(e.target.value)} placeholder="📍  Place" style={inp}/>}
+     {mode==='login'&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+      <label style={{fontSize:16}}><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember Me</label>
+      <a href="#" onClick={e=>{e.preventDefault();setAlertMsg('Password marandhutingala? Register panna Login ID vachu marubadiyum Sign Up pannunga.')}} style={{color:'#0066e6',fontWeight:600}}>Forgot Password?</a>
+     </div>}
+     <button onClick={mode==='login'?login:register} style={{background:'#0066e6',color:'#fff',border:0,borderRadius:999,padding:17,fontSize:20,fontWeight:700,cursor:'pointer'}}>{mode==='login'?'➜  Login':'➜  Sign Up'}</button>
+     <div style={{display:'flex',alignItems:'center',gap:14,color:'#667'}}><hr style={{flex:1}}/>OR<hr style={{flex:1}}/></div>
+     <button onClick={()=>setAlertMsg('Google login demo: Login ID + Password use pannunga')} style={{background:'#fff',border:'1px solid #d7e1ec',borderRadius:999,padding:15,fontSize:17,cursor:'pointer'}}><b style={{color:'#ea4335'}}>G</b> &nbsp;Continue with Google</button>
+     <button onClick={()=>setAlertMsg('Apple login demo: Login ID + Password use pannunga')} style={{background:'#fff',border:'1px solid #d7e1ec',borderRadius:999,padding:15,fontSize:17,cursor:'pointer'}}>🍎 &nbsp;Continue with Apple</button>
+     <p style={{textAlign:'center',fontSize:17}}>{mode==='login'?"Don't have an account? ":'Already have an account? '}
+      <a href="#" onClick={e=>{e.preventDefault();setMode(mode==='login'?'register':'login')}} style={{color:'#0066e6',fontWeight:700}}>{mode==='login'?'Sign Up >':'Login >'}</a></p>
+     <p style={{textAlign:'center',margin:0}}>{backend}</p>
+    </div>
+   </div>
   </section>
  </main>
  return <main>
