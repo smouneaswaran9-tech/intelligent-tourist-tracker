@@ -7,7 +7,7 @@ const sb=(path,opts={})=>fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:
 const sbInsert=(table,row)=>sb(table,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)})
 const box={background:'#ecfdf5',border:'1px solid #a7f3d0',borderRadius:14,padding:'12px 14px',fontWeight:700}
 export default function App(){
- const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState(''),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState(''),[routeOpen,setRouteOpen]=useState(false),[loggedIn,setLoggedIn]=useState(false),[mode,setMode]=useState('login'),[showPass,setShowPass]=useState(false),[remember,setRemember]=useState(false),[demoMsg,setDemoMsg]=useState(''),[guideMsg,setGuideMsg]=useState(''),[guideText,setGuideText]=useState(''),[featMsg,setFeatMsg]=useState('')
+ const [lat,setLat]=useState(13.06293),[lng,setLng]=useState(80.28711),[dist,setDist]=useState(1.24),[sec,setSec]=useState(38),[run,setRun]=useState(false),[sos,setSos]=useState(false),[tab,setTab]=useState('Home'),[msg,setMsg]=useState(''),[alertMsg,setAlertMsg]=useState(''),[aiOpen,setAiOpen]=useState(false),[aiMsg,setAiMsg]=useState(''),[backend,setBackend]=useState('Connecting...'),[dbGuides,setDbGuides]=useState([]),[tourists,setTourists]=useState([]),[place,setPlace]=useState('Marina Beach'),[user,setUser]=useState(''),[password,setPassword]=useState(''),[loginId,setLoginId]=useState(''),[myId,setMyId]=useState(''),[routeOpen,setRouteOpen]=useState(false),[loggedIn,setLoggedIn]=useState(false),[mode,setMode]=useState('login'),[showPass,setShowPass]=useState(false),[remember,setRemember]=useState(false),[demoMsg,setDemoMsg]=useState(''),[guideMsg,setGuideMsg]=useState(''),[guideText,setGuideText]=useState(''),[featMsg,setFeatMsg]=useState(''),[alertsOpen,setAlertsOpen]=useState(false)
  useEffect(()=>{const t=setInterval(()=>setSec(s=>s+1),1000);return()=>clearInterval(t)},[])
  const loadAll=()=>{sb('guides?select=*').then(r=>r.json()).then(d=>{if(Array.isArray(d)){setDbGuides(d);setBackend('● Backend Connected (Supabase)')}else setBackend('Backend error')}).catch(()=>setBackend('Backend offline'))
   sb('tourists?select=*&order=id.desc').then(r=>r.json()).then(d=>{if(Array.isArray(d))setTourists(d)}).catch(()=>{})}
@@ -58,8 +58,9 @@ export default function App(){
   </section>
  </main>
  return <main>
-  <header><div className="logo"><Shield/></div><div className="title"><h1>INTELLIGENT TOURIST TRACKER</h1><p>Admin Dashboard</p></div><span className="live">● LIVE {time}</span><span className="live">{backend}</span><span className="bell"><Bell size={18}/> 4 alerts</span>
+  <header><div className="logo"><Shield/></div><div className="title"><h1>INTELLIGENT TOURIST TRACKER</h1><p>Admin Dashboard</p></div><span className="live">● LIVE {time}</span><span className="live">{backend}</span><span className="bell" onClick={()=>setAlertsOpen(!alertsOpen)} style={{cursor:'pointer'}}><Bell size={18}/> 4 alerts</span>
   <button className="white" onClick={()=>{setLoggedIn(false);setMode('login')}}>Logout</button></header>
+  {alertsOpen&&<section className="card"><h3>🔔 Alerts (4)</h3><p>⚠️ Crowd alert: Marina Beach 6 PM crowd adhigam</p><p>🌦 Weather: Innaiku mazhai illa</p><p>⏰ Check-in: Kapaleeshwarar 11:30 AM</p><p>🔋 Battery: 78% nalla irukku</p><button className="white" onClick={()=>setAlertsOpen(false)}>Close alerts</button></section>}
   {sos&&<div className="sos">🚨 SOS ALERT SENT <button onClick={()=>setSos(false)}>Close</button></div>}
   {alertMsg&&<div className="sos">⚠️ {alertMsg} <button onClick={()=>setAlertMsg('')}>Close</button></div>}
   <section className="grid">
@@ -77,7 +78,7 @@ export default function App(){
    <div className="coords"><div>LATITUDE<b>{lat.toFixed(6)}</b></div><div>LONGITUDE<b>{lng.toFixed(6)}</b></div><div>ACCURACY<b>±18 m</b></div><div>SPEED<b>{run?'4.2 km/h':'—'}</b></div></div>
    <iframe title="map" src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.02}%2C${lat-0.012}%2C${lng+0.02}%2C${lat+0.012}&layer=mapnik&marker=${lat}%2C${lng}`}/></section>
   <section className="grid">
-   <article className="card"><h3>🎙 Voice Translator</h3><div className="buttons"><button className="blue" onClick={()=>setMsg('Vanakkam! Neenga eppadi irukkinga?')}>▶ Speak</button><button className="white" onClick={()=>setMsg('')}>Clear</button></div>
+   <article className="card"><h3>🎙 Voice Translator</h3><div className="buttons"><button className="blue" onClick={()=>setMsg('Vanakkam! Neenga eppadi irukkinga?')}>▶ Speak</button><button className="white" onClick={()=>setMsg('✓ Cleared. Speak illa keela oru chip press pannunga.')}>Clear</button></div>
     {msg&&<p style={box}>{msg}</p>}<div className="chips"><span onClick={()=>setMsg('Enakku udhavi venum')}>I need help</span><span onClick={()=>setMsg('Hospital enga irukku?')}>Hospital?</span><span onClick={()=>setMsg('Evlo selavu aagum?')}>How much?</span></div></article>
    <article className="card"><h3>👥 Tour Guides</h3>
     {dbGuides.length?dbGuides.map(g=><p key={g.id}><b>{g.name}</b> · {g.place} · ★ {g.rating} <button className="blue" onClick={()=>setGuideMsg('✅ '+g.name+' booked! Guide unga kitta varuvar.')}>Book</button></p>):<p>Guides load aagudhu...</p>}
